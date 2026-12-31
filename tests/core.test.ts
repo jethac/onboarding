@@ -17,6 +17,7 @@ import {
   centerCard,
   checkCoverage,
   coverageEnvFromLive,
+  formatCoverageError,
   createGuide,
   loadGuideProgress,
   localStorageGuideStore,
@@ -698,5 +699,106 @@ describe('tours are tests', () => {
     expect(badCheck.failures.some((f) => f.includes('check confirmation'))).toBe(true);
 
     expect(() => runTourHeadless(manifest, 'nope', sim())).toThrow("unknown tour_id 'nope'");
+  });
+});
+
+describe('journey fields', () => {
+  const withJourney = () => {
+    const input = sampleManifestInput();
+    const tour = input.tours[0]!;
+    tour.journey_id = 'journey-first-piece';
+    tour.start_state = 'empty-project';
+    tour.steps[1]!.input = [
+      { kind: 'click', target: 'Add' },
+      { kind: 'type', target: 'Name', value: '' },
+      { kind: 'select', target: 'Fabric', value: 'Denim' },
+      { kind: 'press', value: 'Ctrl K' },
+    ];
+    return input;
+  };
+  const messages = (input: unknown) =>
+    loadErrors(() => parseManifest(input)).errors.map((e) => `${e.path}: ${e.message}`);
+
+  it('accepts journey_id, start_state and input, and defaults input to []', () => {
+    const manifest = parseManifest(JSON.stringify(withJourney()));
+    const tour = manifest.tours[0]!;
+    expect(tour.journey_id).toBe('journey-first-piece');
+    expect(tour.start_state).toBe('empty-project');
+    expect(tour.steps[1]!.input.map((i) => i.kind)).toEqual(['click', 'type', 'select', 'press']);
+    expect(tour.steps[0]!.input).toEqual([]);
+    expect(parseManifest(JSON.stringify(manifest))).toEqual(manifest);
+
+    const nulls = withJourney() as unknown as { tours: Record<string, unknown>[] };
+    nulls.tours[0]!.journey_id = null;
+    nulls.tours[0]!.start_state = null;
+    expect(parseManifest(nulls).tours[0]!.journey_id).toBeUndefined();
+  });
+
+  it('rejects malformed journey fields', () => {
+    const empty = withJourney();
+    empty.tours[0]!.journey_id = ' ';
+    empty.tours[0]!.start_state = '';
+    expect(messages(empty)).toEqual([
+      'tours[0].journey_id: must not be empty',
+      'tours[0].start_state: must not be empty',
+    ]);
+
+    const onInfo = withJourney();
+    onInfo.tours[0]!.steps[0]!.input = [{ kind: 'click', target: 'Add' }];
+    expect(messages(onInfo)).toEqual(['tours[0].steps[0].input: only an action step can carry input']);
+
+    const bad = withJourney();
+    bad.tours[0]!.steps[1]!.input = [
+      { kind: 'click' },
+      { kind: 'click', target: 'Add', value: 'x' },
+      { kind: 'type', target: '', value: '' },
+      { kind: 'select', target: 'Fabric', value: '' },
+      { kind: 'press', target: 'Add', value: 'Ctrl K' },
+      { kind: 'press' },
+    ];
+    expect(messages(bad)).toEqual([
+      'tours[0].steps[1].input[0].target: click input must define target',
+      'tours[0].steps[1].input[1].value: click input takes no value',
+      'tours[0].steps[1].input[2].target: must not be empty',
+      'tours[0].steps[1].input[3].value: must not be empty',
+      'tours[0].steps[1].input[4].target: press input takes no target',
+      'tours[0].steps[1].input[5].value: press input must define value',
+    ]);
+
+    const unknown = withJourney() as unknown as { tours: { steps: { input: object[] }[] }[] };
+    unknown.tours[0]!.steps[1]!.input = [{ kind: 'drag', target: 'Add' }, { kind: 'click', target: 'Add', extra: 1 }];
+    const paths = loadErrors(() => parseManifest(unknown)).errors.map((e) => e.path);
+    expect(paths).toEqual(['tours[0].steps[1].input[0].kind', 'tours[0].steps[1].input[1].extra']);
+  });
+
+  it('checks what the application asks its guide to cover', () => {
+    const manifest = parseManifest(withJourney());
+    const env = sampleEnv();
+    const errors = (requirements: Parameters<typeof checkCoverage>[2]) =>
+      checkCoverage(manifest, env, requirements).errors.map(formatCoverageError);
+
+    expect(
+      errors({
+        journeyIds: ['journey-first-piece'],
+        fixtureStates: ['empty-project', 'dense'],
+        surfaces: { 'panel-canvas': [] },
+      }),
+    ).toEqual([]);
+    expect(errors({})).toEqual([]);
+
+    expect(
+      errors({
+        journeyIds: ['journey-export'],
+        fixtureStates: ['dense'],
+        surfaces: { 'panel-inspector': [], 'panel-canvas': ['permission_limited'], nowhere: ['no_data_yet'] },
+      }),
+    ).toEqual([
+      "journey 'journey-export': no tour has this journey_id",
+      "tour 'tour-first-piece': unknown journey_id 'journey-first-piece'",
+      "tour 'tour-first-piece': unknown start_state 'empty-project'",
+      "surface 'panel-inspector': declares no empty state",
+      "surface 'panel-canvas': panels[].empty_states has no 'permission_limited'",
+      "surface 'nowhere': panels[].empty_states has no 'no_data_yet'",
+    ]);
   });
 });

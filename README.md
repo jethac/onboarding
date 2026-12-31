@@ -72,7 +72,7 @@ A JSON document (or a typed object via `defineManifest`) with `schema_version: 1
 | --- | --- |
 | `welcome`, `roles` | First-run dialog and role focus. A role can name a `layout_id` and a `welcome_tour_id`. |
 | `panels` | Per-panel help: purpose, common tasks, shortcuts, tours, empty states. |
-| `tours` | Steps of kind `info`, `action` (advances when `advance_on_action` / `advance_on_event` happens) or `check` (the person confirms). |
+| `tours` | Steps of kind `info`, `action` (advances when `advance_on_action` / `advance_on_event` happens) or `check` (the person confirms). Optional `journey_id`, `start_state` and per-step `input` describe the tour as a journey test; the guide a person sees ignores them. |
 | `checklist` | Items completed by `complete_on_event`, `complete_on_action` or `complete_on_panel`. Items with none of these get a "Mark done" button. |
 | `topics` | Questions in the person's own words, with `terms` for search. |
 | `beacons` | Dots on controls, hidden once dismissed or once `show_when_event_missing` has happened. |
@@ -137,7 +137,9 @@ const env = coverageEnvFromLive(guide, {
 expect(checkCoverage(guide.manifest, env).errors.map(formatCoverageError)).toEqual([]);
 ```
 
-Renaming or removing an anchor, action, panel, layout or event that the manifest names fails the check. `runTourHeadless` walks a tour without a DOM. jsdom does no layout, so mock `getBoundingClientRect` to give elements a size (see [`tests/demo.test.tsx`](tests/demo.test.tsx)).
+Renaming or removing an anchor, action, panel, layout or event that the manifest names fails the check. `runTourHeadless` walks a tour without a DOM. Pass a third argument to also check what your app asks of its guide: `checkCoverage(manifest, env, { journeyIds, fixtureStates, surfaces })` fails when a journey has no tour with that `journey_id`, when a tour names an unknown `journey_id` or `start_state`, or when a listed surface declares no empty state of its own. The step `input` entries (`click`, `type`, `select`, `press`) are read and validated, but nothing in this package performs them yet.
+
+jsdom does no layout, so mock `getBoundingClientRect` to give elements a size (see [`tests/demo.test.tsx`](tests/demo.test.tsx)).
 
 ## Theming and text
 

@@ -266,8 +266,73 @@
         "advance_on_action": { "type": ["string", "null"], "minLength": 1 },
         "advance_on_event": { "type": ["string", "null"], "minLength": 1 },
         "skip_if_unmounted": { "type": "boolean", "default": true },
-        "expected_event": { "type": ["string", "null"], "minLength": 1 }
+        "expected_event": { "type": ["string", "null"], "minLength": 1 },
+        "input": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/tourInputSpec" },
+          "default": [],
+          "description": "How to carry out an action step when the tour runs unattended, in order. The guide itself ignores it."
+        }
+      },
+      "if": {
+        "required": ["input"],
+        "properties": { "input": { "minItems": 1 } }
+      },
+      "then": {
+        "properties": { "kind": { "const": "action" } }
       }
+    },
+    "tourInputSpec": {
+      "description": "One thing a person does. target is a control's accessible name in default_locale.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "target"],
+          "properties": {
+            "kind": { "const": "click", "description": "Press the control named target." },
+            "target": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "target", "value"],
+          "properties": {
+            "kind": {
+              "const": "type",
+              "description": "Replace the text of the field named target with value; an empty value clears it."
+            },
+            "target": { "type": "string", "minLength": 1 },
+            "value": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "target", "value"],
+          "properties": {
+            "kind": {
+              "const": "select",
+              "description": "Pick the option labelled value in the select named target."
+            },
+            "target": { "type": "string", "minLength": 1 },
+            "value": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value"],
+          "properties": {
+            "kind": {
+              "const": "press",
+              "description": "Press the keys in value, written as shortcuts are: \"Ctrl K\", \"Escape\", \"?\"."
+            },
+            "value": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
     },
     "tourSpec": {
       "type": "object",
@@ -286,6 +351,16 @@
           "type": "boolean",
           "default": false,
           "description": "Runs the tour in practice mode however it is started: real jobs are blocked and changes are restored on exit."
+        },
+        "journey_id": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "The user journey the tour covers, from the app's own list of journeys."
+        },
+        "start_state": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "The named fixture state an unattended run of the tour starts from. Absent means the app's default state."
         },
         "steps": {
           "type": "array",

@@ -7,6 +7,7 @@ import {
   eventReferences,
   findTour,
   validateManifest,
+  type EmptyStateKind,
   type EmptyStateSpec,
   type GuideManifest,
   type ManifestError,
@@ -67,6 +68,25 @@ export function coverageEnvFromLive(
   };
 }
 
+/**
+ * What the application itself asks its guide to cover, as the optional third
+ * argument of {@link checkCoverage}. Anything left out is not checked.
+ */
+export interface CoverageRequirements {
+  /**
+   * Journeys that each need a tour with that `journey_id`. A tour naming a
+   * journey outside the list is an error too.
+   */
+  journeyIds?: Iterable<string>;
+  /**
+   * Surfaces (panels) that need empty states of their own in
+   * `panels[].empty_states`: the kinds each can show, or `[]` for any.
+   */
+  surfaces?: Record<string, readonly EmptyStateKind[]>;
+  /** The fixture states there are; every tour's `start_state` must be one. */
+  fixtureStates?: Iterable<string>;
+}
+
 /** A failure reported by {@link checkCoverage}. */
 export type CoverageError =
   | { kind: 'manifest_invalid'; errors: ManifestError[] }
@@ -77,6 +97,13 @@ export type CoverageError =
   /** Nothing records the event, so whatever waits for it never finishes. */
   | { kind: 'missing_event'; context: string; eventId: string }
   | { kind: 'missing_ref'; context: string; refKind: string; targetId: string }
+  /** No tour has this `journey_id`. */
+  | { kind: 'missing_tour_for_journey'; journeyId: string }
+  /**
+   * The surface does not say what it shows when it is empty. `emptyKind` is
+   * absent when it declares no empty state at all and no kind was asked for.
+   */
+  | { kind: 'missing_empty_state'; surfaceId: string; emptyKind?: EmptyStateKind }
   /** Every tour's first step must point at a visible, named control on a fresh launch. */
   | {
       kind: 'first_step_not_visible_on_fresh_launch';
@@ -105,6 +132,12 @@ export function formatCoverageError(error: CoverageError): string {
       return `${error.context}: nothing records event '${error.eventId}'`;
     case 'missing_ref':
       return `${error.context}: unknown ${error.refKind} '${error.targetId}'`;
+    case 'missing_tour_for_journey':
+      return `journey '${error.journeyId}': no tour has this journey_id`;
+    case 'missing_empty_state':
+      return error.emptyKind === undefined
+        ? `surface '${error.surfaceId}': declares no empty state`
+        : `surface '${error.surfaceId}': panels[].empty_states has no '${error.emptyKind}'`;
     case 'first_step_not_visible_on_fresh_launch': {
       const anchor = error.anchorId === undefined ? '' : ` (anchor '${error.anchorId}')`;
       return `tour '${error.tourId}' first step '${error.stepId}'${anchor} is not a visible, named control on fresh launch: ${error.reason}`;
@@ -125,9 +158,16 @@ export interface CoverageReport {
 /**
  * Checks every anchor, action, panel, layout, event and internal reference
  * the manifest names against `env`, and the first-step rule: every tour's
- * first step must target a visible, named control on a fresh launch.
+ * first step must target a visible, named control on a fresh launch. With
+ * `requirements`, also checks that every journey has a tour, that the named
+ * surfaces declare their empty states, and that every `journey_id` and
+ * `start_state` a tour names is a known one.
  */
-export function checkCoverage(manifest: GuideManifest, env: CoverageEnv): CoverageReport {
+export function checkCoverage(
+  manifest: GuideManifest,
+  env: CoverageEnv,
+  requirements: CoverageRequirements = {},
+): CoverageReport {
   const report: CoverageReport = {
     ok: true,
     errors: [],
@@ -266,6 +306,32 @@ export function checkCoverage(manifest: GuideManifest, env: CoverageEnv): Covera
           ? 'anchor has no visible name/label on fresh launch'
           : 'anchor is hidden or zero-sized on fresh launch',
       );
+    }
+  }
+
+  const journeyIds = new Set(requirements.journeyIds ?? []);
+  const fixtureStates = new Set(requirements.fixtureStates ?? []);
+  const covered = new Set(manifest.tours.map((t) => t.journey_id));
+  for (const journeyId of journeyIds) {
+    if (!covered.has(journeyId)) errors.push({ kind: 'missing_tour_for_journey', journeyId });
+  }
+  for (const tour of manifest.tours) {
+    for (const [refKind, id, known] of [
+      ['journey_id', tour.journey_id, journeyIds],
+      ['start_state', tour.start_state, fixtureStates],
+    ] as const) {
+      if (id !== undefined && known.size > 0 && !known.has(id)) {
+        errors.push({ kind: 'missing_ref', context: `tour '${tour.id}'`, refKind, targetId: id });
+      }
+    }
+  }
+  for (const [surfaceId, kinds] of Object.entries(requirements.surfaces ?? {})) {
+    const declared = manifest.panels.find((p) => p.id === surfaceId)?.empty_states ?? {};
+    if (kinds.length === 0 && Object.keys(declared).length === 0) {
+      errors.push({ kind: 'missing_empty_state', surfaceId });
+    }
+    for (const emptyKind of kinds) {
+      if (!declared[emptyKind]) errors.push({ kind: 'missing_empty_state', surfaceId, emptyKind });
     }
   }
 

@@ -112,6 +112,25 @@ export interface ChecklistItemSpec {
 
 export type StepKind = 'info' | 'action' | 'check';
 
+export type TourInputKind = 'click' | 'type' | 'select' | 'press';
+
+/**
+ * One thing a person does to carry out an action step. The guide a person
+ * sees ignores it; an unattended run of the tour performs it.
+ *
+ * - `click`: press the control named `target`.
+ * - `type`: replace the text of the field named `target` with `value` (`""` clears it).
+ * - `select`: pick the option labelled `value` in the select named `target`.
+ * - `press`: press the keys in `value`, written as shortcuts are (`"Ctrl K"`).
+ *
+ * `target` is the control's accessible name in the manifest's `default_locale`.
+ */
+export interface TourInputSpec {
+  kind: TourInputKind;
+  target?: string;
+  value?: string;
+}
+
 export interface TourStepSpec {
   id: string;
   kind: StepKind;
@@ -127,6 +146,8 @@ export interface TourStepSpec {
   /** Skip the step when its control is not there. Defaults to `true`. */
   skip_if_unmounted: boolean;
   expected_event?: string;
+  /** What a person does to carry the step out, in order. Only on an `action` step. */
+  input: TourInputSpec[];
 }
 
 export interface TourSpec {
@@ -139,6 +160,10 @@ export interface TourSpec {
    * `PracticeHook` blocks real jobs and everything changed is restored.
    */
   practice_allowed: boolean;
+  /** The user journey the tour covers, from the application's own list. */
+  journey_id?: string;
+  /** The named fixture state an unattended run starts from. Absent means the default state. */
+  start_state?: string;
   steps: TourStepSpec[];
 }
 
@@ -290,6 +315,14 @@ const stepShape: Shape = {
   advance_on_event: optStr,
   skip_if_unmounted: flag(true),
   expected_event: optStr,
+  input: list(
+    {
+      kind: { t: 'enum', values: ['click', 'type', 'select', 'press'] },
+      target: optStr,
+      value: optStr,
+    },
+    true,
+  ),
 };
 const manifestShape: Shape = {
   schema_version: { t: 'uint' },
@@ -342,6 +375,8 @@ const manifestShape: Shape = {
     title: text,
     description: text,
     practice_allowed: flag(false),
+    journey_id: optStr,
+    start_state: optStr,
     steps: list(stepShape),
   }),
   topics: list({
@@ -695,6 +730,8 @@ export function validateManifest(m: GuideManifest): ManifestError[] {
     localized(tour.title, `${p}.title`);
     localized(tour.description, `${p}.description`);
     tour.role_ids.forEach((id, j) => ref(id, roleIds, `${p}.role_ids[${j}]`, 'role'));
+    optNonEmpty(tour.journey_id, `${p}.journey_id`);
+    optNonEmpty(tour.start_state, `${p}.start_state`);
     if (tour.steps.length === 0) push(`${p}.steps`, 'tour must contain at least one step');
     uniqueIds(tour.steps.map((s) => s.id), `${p}.steps`);
     tour.steps.forEach((step, j) => {
@@ -708,6 +745,28 @@ export function validateManifest(m: GuideManifest): ManifestError[] {
       optNonEmpty(step.advance_on_action, `${sp}.advance_on_action`);
       optNonEmpty(step.advance_on_event, `${sp}.advance_on_event`);
       optNonEmpty(step.expected_event, `${sp}.expected_event`);
+      if (step.input.length > 0 && step.kind !== 'action') {
+        push(`${sp}.input`, 'only an action step can carry input');
+      }
+      step.input.forEach((input, k) => {
+        const ip = `${sp}.input[${k}]`;
+        const needsTarget = input.kind !== 'press';
+        const needsValue = input.kind !== 'click';
+        for (const [name, needed] of [
+          ['target', needsTarget],
+          ['value', needsValue],
+        ] as const) {
+          const given = input[name];
+          if (given === undefined) {
+            if (needed) push(`${ip}.${name}`, `${input.kind} input must define ${name}`);
+          } else if (!needed) {
+            push(`${ip}.${name}`, `${input.kind} input takes no ${name}`);
+          } else if (name === 'target' || input.kind !== 'type') {
+            // Typing "" clears a field.
+            nonEmpty(given, `${ip}.${name}`);
+          }
+        }
+      });
       if (
         step.kind === 'action' &&
         step.advance_on_action === undefined &&
