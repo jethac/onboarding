@@ -1,0 +1,55 @@
+{
+  "name": "@jethac/onboarding",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "In-app onboarding for React: manifest-driven spotlight tours, contextual help, a guide hub, checklists, beacons and honest empty states. A port of the Forge Guide Kit.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jethac/onboarding.git"
+  },
+  "keywords": ["react", "onboarding", "tour", "spotlight", "contextual-help", "guide"],
+  "sideEffects": ["**/*.css"],
+  "files": ["dist", "schema", "README.md", "LICENSE"],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/core/index.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./schema.json": "./schema/guide-manifest.schema.json"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "vite --config demo/vite.config.ts",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.7",
+    "@types/node": "26.4.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "6.1.1",
+    "jsdom": "30.0.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "typescript": "7.0.2",
+    "vite": "8.2.2",
+    "vitest": "5.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

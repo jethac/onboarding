@@ -1,0 +1,110 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.demo-theme {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --text: #172b4d;
+  --line: #dfe1e6;
+  --accent: #0052cc;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.demo-theme[data-theme='dark'] {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --text: #e6edf3;
+  --line: #30363d;
+  --accent: #4c9aff;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.demo__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.demo__grow {
+  flex: 1;
+}
+
+.demo__main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr);
+  gap: 12px;
+  padding: 12px;
+  min-height: 0;
+}
+
+.demo__main--read {
+  grid-template-columns: minmax(200px, 1fr) minmax(260px, 2fr);
+}
+
+.demo__panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  overflow: auto;
+}
+
+.demo__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.demo button,
+.demo input {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 5px 10px;
+}
+
+.demo button {
+  cursor: pointer;
+}
+
+.demo button.demo__primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.demo__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.demo button.demo__item {
+  width: 100%;
+  text-align: left;
+}
+
+.demo button.demo__item--open {
+  border-color: var(--accent);
+}

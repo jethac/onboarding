@@ -1,0 +1,876 @@
+/*
+ * @jethac/onboarding styles.
+ *
+ * Every colour, radius and size is a custom property on .ob-root. To restyle,
+ * set the properties after importing this file:
+ *
+ *   .ob-root { --ob-color-accent: #7c3aed; --ob-radius-lg: 14px; }
+ *
+ * Theme: <GuideProvider theme="light" | "dark" | "auto">. "auto" follows
+ * prefers-color-scheme.
+ */
+
+.ob-root {
+  --ob-color-surface: #ffffff;
+  --ob-color-surface-raised: #fafbfc;
+  --ob-color-surface-hover: #ebecf0;
+  --ob-color-surface-sunken: #ebecf0;
+  --ob-color-text: #172b4d;
+  --ob-color-text-muted: #6b778c;
+  --ob-color-border: #dfe1e6;
+  --ob-color-border-subtle: #ebecf0;
+  --ob-color-border-strong: #a5adba;
+  --ob-color-accent: #0052cc;
+  --ob-color-on-accent: #ffffff;
+  --ob-color-accent-subtle: #deebff;
+  --ob-color-danger: #bf2600;
+  --ob-color-danger-subtle: #ffebe6;
+  --ob-color-success: #006644;
+  --ob-color-on-success: #ffffff;
+  --ob-color-success-subtle: #e3fcef;
+  --ob-color-warning: #974f0c;
+  --ob-color-warning-subtle: #fffae6;
+  --ob-color-shadow: rgba(9, 30, 66, 0.16);
+  --ob-backdrop: rgba(9, 30, 66, 0.45);
+  --ob-radius-sm: 3px;
+  --ob-radius: 4px;
+  --ob-radius-md: 6px;
+  --ob-radius-lg: 8px;
+  --ob-space-2: 8px;
+  --ob-space-3: 12px;
+  --ob-space-4: 16px;
+  --ob-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ob-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  /* Distance from the top of the window to where the help drawer starts. */
+  --ob-header-height: 0px;
+  --ob-z-index: 9000;
+
+  color: var(--ob-color-text);
+  font: 12px/1.4 var(--ob-font-sans);
+  color-scheme: light;
+}
+
+.ob-root[data-ob-theme='dark'] {
+  --ob-color-surface: #161b22;
+  --ob-color-surface-raised: #1f2937;
+  --ob-color-surface-hover: #30363d;
+  --ob-color-surface-sunken: #090c10;
+  --ob-color-text: #e6edf3;
+  --ob-color-text-muted: #8b949e;
+  --ob-color-border: #30363d;
+  --ob-color-border-subtle: #21262d;
+  --ob-color-border-strong: #6e7681;
+  --ob-color-accent: #58a6ff;
+  --ob-color-on-accent: #0d1117;
+  --ob-color-accent-subtle: rgba(56, 139, 253, 0.18);
+  --ob-color-danger: #f85149;
+  --ob-color-danger-subtle: rgba(248, 81, 73, 0.15);
+  --ob-color-success: #3fb950;
+  --ob-color-on-success: #0d1117;
+  --ob-color-success-subtle: rgba(63, 185, 80, 0.15);
+  --ob-color-warning: #d29922;
+  --ob-color-warning-subtle: rgba(210, 153, 34, 0.16);
+  --ob-color-shadow: rgba(0, 0, 0, 0.34);
+  --ob-backdrop: rgba(1, 4, 9, 0.6);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ob-root[data-ob-theme='auto'] {
+    --ob-color-surface: #161b22;
+    --ob-color-surface-raised: #1f2937;
+    --ob-color-surface-hover: #30363d;
+    --ob-color-surface-sunken: #090c10;
+    --ob-color-text: #e6edf3;
+    --ob-color-text-muted: #8b949e;
+    --ob-color-border: #30363d;
+    --ob-color-border-subtle: #21262d;
+    --ob-color-border-strong: #6e7681;
+    --ob-color-accent: #58a6ff;
+    --ob-color-on-accent: #0d1117;
+    --ob-color-accent-subtle: rgba(56, 139, 253, 0.18);
+    --ob-color-danger: #f85149;
+    --ob-color-danger-subtle: rgba(248, 81, 73, 0.15);
+    --ob-color-success: #3fb950;
+    --ob-color-on-success: #0d1117;
+    --ob-color-success-subtle: rgba(63, 185, 80, 0.15);
+    --ob-color-warning: #d29922;
+    --ob-color-warning-subtle: rgba(210, 153, 34, 0.16);
+    --ob-color-shadow: rgba(0, 0, 0, 0.34);
+    --ob-backdrop: rgba(1, 4, 9, 0.6);
+    color-scheme: dark;
+  }
+}
+
+.ob-root,
+.ob-root *,
+.ob-root *::before,
+.ob-root *::after {
+  box-sizing: border-box;
+}
+
+.ob-root button,
+.ob-root input {
+  font: inherit;
+  color: inherit;
+}
+
+.ob-root h2,
+.ob-root h3,
+.ob-root p,
+.ob-root ul {
+  margin: 0;
+  padding: 0;
+}
+
+.ob-root :focus-visible {
+  outline: 2px solid var(--ob-color-accent);
+  outline-offset: 2px;
+}
+
+/* Layers: fixed over the window, and click-through except for their own chrome. */
+.ob-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ob-z-index);
+  pointer-events: none;
+}
+.ob-layer > * {
+  pointer-events: auto;
+}
+.ob-checklist-layer {
+  z-index: calc(var(--ob-z-index) + 1);
+}
+.ob-help-layer {
+  z-index: calc(var(--ob-z-index) + 2);
+}
+.ob-spotlight {
+  z-index: calc(var(--ob-z-index) + 3);
+}
+.ob-practice-layer {
+  z-index: calc(var(--ob-z-index) + 4);
+}
+.ob-modal-layer {
+  z-index: calc(var(--ob-z-index) + 5);
+  display: grid;
+  place-items: center;
+}
+.ob-modal-layer--top {
+  z-index: calc(var(--ob-z-index) + 6);
+}
+
+.ob-card {
+  background: var(--ob-color-surface);
+  border: 1px solid var(--ob-color-border-strong);
+  border-radius: var(--ob-radius-lg);
+  box-shadow: 0 12px 32px var(--ob-color-shadow);
+}
+
+.ob-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  min-width: 0;
+}
+.ob-row--wrap {
+  flex-wrap: wrap;
+}
+.ob-row--center {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.ob-grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ob-spacer {
+  flex: 1 1 0;
+}
+.ob-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ob-text {
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ob-text--muted {
+  color: var(--ob-color-text-muted);
+}
+.ob-icon {
+  flex: none;
+}
+.ob-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Buttons. */
+.ob-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--ob-radius);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ob-button--sm {
+  min-height: 28px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+.ob-button--full {
+  flex: 1 1 auto;
+}
+.ob-button--primary {
+  background: var(--ob-color-accent);
+  color: var(--ob-color-on-accent);
+}
+.ob-button--success {
+  background: var(--ob-color-success);
+  color: var(--ob-color-on-success);
+}
+.ob-button--secondary {
+  background: var(--ob-color-accent-subtle);
+  color: var(--ob-color-accent);
+}
+.ob-button--outline {
+  border-color: var(--ob-color-border-strong);
+  background: var(--ob-color-surface);
+}
+.ob-button--ghost {
+  color: var(--ob-color-accent);
+}
+.ob-button--outline:hover:not(:disabled),
+.ob-button--ghost:hover:not(:disabled) {
+  background: var(--ob-color-surface-hover);
+}
+.ob-button--primary:hover:not(:disabled),
+.ob-button--success:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.ob-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ob-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ob-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ob-icon-button:hover {
+  background: var(--ob-color-surface-hover);
+}
+.ob-help-button {
+  width: 28px;
+  height: 28px;
+}
+
+.ob-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--ob-color-surface-sunken);
+  color: var(--ob-color-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ob-badge--mono {
+  font-family: var(--ob-font-mono);
+}
+.ob-badge--accent {
+  background: var(--ob-color-accent-subtle);
+  color: var(--ob-color-accent);
+}
+.ob-badge--success {
+  background: var(--ob-color-success-subtle);
+  color: var(--ob-color-success);
+}
+.ob-badge--warning {
+  background: var(--ob-color-warning-subtle);
+  color: var(--ob-color-warning);
+}
+.ob-badge--danger {
+  background: var(--ob-color-danger-subtle);
+  color: var(--ob-color-danger);
+}
+
+.ob-section-label {
+  margin-bottom: 6px;
+  color: var(--ob-color-text-muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* Lists of cards (tasks, tours, topics, checklist items). */
+.ob-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+}
+.ob-list--plain {
+  gap: 0;
+}
+.ob-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  min-width: 0;
+  padding-right: var(--ob-space-2);
+  border: 1px solid var(--ob-color-border);
+  border-radius: var(--ob-radius-md);
+  background: var(--ob-color-surface-raised);
+}
+.ob-item--static {
+  padding: var(--ob-space-2);
+}
+.ob-item--roomy {
+  padding: var(--ob-space-3);
+}
+.ob-item--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+.ob-item--done {
+  background: transparent;
+}
+.ob-item__main {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: var(--ob-space-2);
+  min-width: 0;
+  padding: var(--ob-space-2);
+  border: 0;
+  border-radius: var(--ob-radius-md);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.ob-item--roomy > .ob-item__main {
+  padding: 0;
+}
+.ob-item__main:hover {
+  background: var(--ob-color-surface-hover);
+}
+.ob-item__mark {
+  display: grid;
+  flex: none;
+  color: var(--ob-color-border-strong);
+}
+.ob-item--done .ob-item__mark {
+  color: var(--ob-color-success);
+}
+.ob-item__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ob-item__title {
+  font-size: 12px;
+  font-weight: 600;
+}
+.ob-item--done .ob-item__title {
+  color: var(--ob-color-text-muted);
+  font-weight: 500;
+}
+.ob-item__summary {
+  overflow: hidden;
+  color: var(--ob-color-text-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ob-item__summary--wrap {
+  white-space: normal;
+}
+
+.ob-shortcut {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  min-height: 28px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--ob-color-border-subtle);
+}
+.ob-shortcut__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ob-keycap {
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid var(--ob-color-border-strong);
+  border-radius: var(--ob-radius-sm);
+  background: var(--ob-color-surface-raised);
+  font: 600 10px var(--ob-font-mono);
+}
+
+/* Spotlight. */
+.ob-layer > .ob-scrim,
+.ob-layer > .ob-spotlight__ring {
+  pointer-events: none;
+}
+.ob-scrim {
+  position: absolute;
+  background: var(--ob-backdrop);
+}
+.ob-spotlight__ring {
+  position: absolute;
+  border: 2px solid var(--ob-color-accent);
+  border-radius: var(--ob-radius-md);
+}
+.ob-spotlight__card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-4);
+  overflow: hidden;
+}
+.ob-spotlight__header,
+.ob-spotlight__footer {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--ob-space-2);
+}
+.ob-spotlight__footer {
+  padding-top: var(--ob-space-2);
+  border-top: 1px solid var(--ob-color-border-subtle);
+}
+.ob-spotlight__tour {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ob-color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ob-spotlight__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--ob-space-2);
+  min-height: 0;
+  overflow-y: auto;
+}
+.ob-spotlight__title {
+  font-size: 14px;
+  font-weight: 650;
+}
+.ob-callout {
+  display: flex;
+  align-items: flex-start;
+  flex: none;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-2);
+  border-radius: var(--ob-radius-md);
+  font-size: 12px;
+}
+.ob-callout strong {
+  display: block;
+  font-size: 11px;
+}
+.ob-callout--accent {
+  background: var(--ob-color-accent-subtle);
+}
+.ob-callout--accent .ob-icon,
+.ob-callout--accent strong {
+  color: var(--ob-color-accent);
+}
+.ob-callout--warning {
+  background: var(--ob-color-warning-subtle);
+}
+.ob-callout--warning .ob-icon,
+.ob-callout--warning strong {
+  color: var(--ob-color-warning);
+}
+
+/* Beacons. */
+.ob-beacon {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid var(--ob-color-surface);
+  border-radius: 50%;
+  background: var(--ob-color-accent);
+  box-shadow: 0 0 6px var(--ob-color-shadow);
+  cursor: pointer;
+}
+.ob-beacon::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--ob-color-accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ob-beacon::after {
+    animation: ob-pulse 1.8s ease-out infinite;
+  }
+}
+@keyframes ob-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+.ob-beacon__popover {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-3);
+  border-radius: var(--ob-radius-md);
+}
+
+/* Practice banner. */
+.ob-practice {
+  position: absolute;
+  top: var(--ob-space-2);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 4px var(--ob-space-3);
+  border: 1px solid var(--ob-color-warning);
+  border-radius: var(--ob-radius-lg);
+  background: var(--ob-color-warning-subtle);
+  /* Opaque under the tint, so the app does not show through. */
+  background-image: linear-gradient(var(--ob-color-warning-subtle), var(--ob-color-warning-subtle)),
+    linear-gradient(var(--ob-color-surface), var(--ob-color-surface));
+  box-shadow: 0 6px 18px var(--ob-color-shadow);
+  font-size: 11px;
+  transform: translateX(-50%);
+}
+.ob-practice > .ob-icon {
+  color: var(--ob-color-warning);
+}
+.ob-practice--inline {
+  position: static;
+  width: auto;
+  max-width: none;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Checklist card. */
+.ob-checklist {
+  position: absolute;
+  right: var(--ob-space-3);
+  bottom: var(--ob-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ob-space-2);
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 48px);
+  padding: var(--ob-space-3);
+}
+.ob-checklist__items {
+  max-height: 280px;
+  overflow-y: auto;
+}
+.ob-progress {
+  flex: none;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ob-color-surface-sunken);
+}
+.ob-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ob-color-accent);
+  transition: width 0.2s ease;
+}
+.ob-progress--done > span {
+  background: var(--ob-color-success);
+}
+
+/* Shared header and footer of the drawer and dialogs. */
+.ob-surface-header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--ob-space-2);
+  min-height: 44px;
+  padding: 0 var(--ob-space-2) 0 var(--ob-space-3);
+  border-bottom: 1px solid var(--ob-color-border);
+  background: var(--ob-color-surface-raised);
+}
+.ob-surface-header > .ob-icon {
+  color: var(--ob-color-accent);
+}
+.ob-surface-header h2 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.ob-surface-footer {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-3);
+  border-top: 1px solid var(--ob-color-border);
+  background: var(--ob-color-surface-raised);
+}
+.ob-surface-footer--end {
+  justify-content: flex-end;
+}
+
+/* Help drawer. */
+.ob-help {
+  position: absolute;
+  top: var(--ob-header-height);
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100% - 24px));
+  overflow: hidden;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+  box-shadow: -6px 0 24px var(--ob-color-shadow);
+}
+.ob-help__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--ob-space-4);
+  min-height: 0;
+  padding: var(--ob-space-3);
+  overflow-y: auto;
+}
+
+/* Guide Hub and first run. */
+.ob-layer > .ob-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--ob-backdrop);
+}
+.ob-hub,
+.ob-first-run {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 16px 40px var(--ob-color-shadow);
+}
+.ob-hub {
+  width: min(820px, calc(100% - 48px));
+  height: min(620px, calc(100% - 64px));
+}
+.ob-first-run {
+  width: min(520px, calc(100% - 48px));
+  max-height: calc(100% - 64px);
+}
+.ob-hub__tools {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-3);
+  border-bottom: 1px solid var(--ob-color-border);
+}
+.ob-hub__content,
+.ob-first-run__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--ob-space-3);
+  min-height: 0;
+  padding: var(--ob-space-4);
+  overflow-y: auto;
+}
+.ob-search {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  height: 36px;
+  padding: 0 var(--ob-space-2);
+  border: 1px solid var(--ob-color-border);
+  border-radius: var(--ob-radius);
+  background: var(--ob-color-surface-raised);
+  color: var(--ob-color-text-muted);
+}
+.ob-search:focus-within {
+  border-color: var(--ob-color-accent);
+}
+.ob-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ob-color-text);
+  font-size: 13px;
+}
+.ob-tabs {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--ob-radius-md);
+  background: var(--ob-color-surface-sunken);
+}
+.ob-tab {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--ob-radius);
+  background: transparent;
+  color: var(--ob-color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ob-tab--selected {
+  background: var(--ob-color-surface);
+  color: var(--ob-color-text);
+  box-shadow: 0 1px 2px var(--ob-color-shadow);
+}
+.ob-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--ob-space-4);
+  color: var(--ob-color-text-muted);
+  text-align: center;
+}
+.ob-note strong {
+  color: var(--ob-color-text);
+  font-size: 13px;
+}
+
+/* Role focus. */
+.ob-roles,
+.ob-roles__list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ob-space-2);
+}
+.ob-roles > .ob-button {
+  align-self: flex-start;
+}
+.ob-role {
+  display: flex;
+  align-items: center;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-3);
+  border: 1px solid var(--ob-color-border);
+  border-radius: var(--ob-radius-md);
+  background: var(--ob-color-surface-raised);
+  text-align: left;
+  cursor: pointer;
+}
+.ob-role:hover {
+  background: var(--ob-color-surface-hover);
+}
+.ob-role--selected {
+  border-color: var(--ob-color-accent);
+  box-shadow: inset 0 0 0 1px var(--ob-color-accent);
+}
+.ob-role .ob-item__title {
+  font-size: 13px;
+}
+.ob-role .ob-item__summary {
+  white-space: normal;
+}
+
+/* Honest empty states. */
+.ob-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ob-space-2);
+  padding: var(--ob-space-4) var(--ob-space-4);
+  border: 1px solid var(--ob-color-border);
+  border-radius: var(--ob-radius-lg);
+  text-align: center;
+}
+.ob-empty--compact {
+  gap: 6px;
+  padding: var(--ob-space-2) var(--ob-space-3);
+}
+.ob-empty__icon {
+  display: grid;
+  color: var(--ob-color-text-muted);
+}
+.ob-empty__title {
+  font-size: 13px;
+}
+.ob-empty .ob-text {
+  max-width: 48ch;
+}
+.ob-empty--no_data_yet {
+  border-style: dashed;
+}
+.ob-empty--not_configured {
+  border-color: color-mix(in srgb, var(--ob-color-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--ob-color-accent-subtle) 40%, transparent);
+}
+.ob-empty--not_configured .ob-empty__icon {
+  color: var(--ob-color-accent);
+}
+.ob-empty--filtered_empty {
+  border-color: color-mix(in srgb, var(--ob-color-warning) 40%, transparent);
+  background: color-mix(in srgb, var(--ob-color-warning-subtle) 45%, transparent);
+}
+.ob-empty--filtered_empty .ob-empty__icon {
+  color: var(--ob-color-warning);
+}
+.ob-empty--permission_limited {
+  border-color: color-mix(in srgb, var(--ob-color-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--ob-color-danger-subtle) 45%, transparent);
+}
+.ob-empty--permission_limited .ob-empty__icon {
+  color: var(--ob-color-danger);
+}

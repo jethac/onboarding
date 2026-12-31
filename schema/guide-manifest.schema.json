@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jethac/onboarding/blob/main/schema/guide-manifest.schema.json",
+  "title": "Onboarding Guide Manifest",
+  "description": "Declarative in-app guide manifest for @jethac/onboarding (the same format as the Forge Guide Kit): roles, starter checklist, interactive spotlight tours, per-panel contextual help, problem-phrased topics, conditional beacons, keyboard shortcuts, and honest empty states.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "app_id",
+    "app_name",
+    "default_locale",
+    "welcome",
+    "roles",
+    "global_shortcuts",
+    "panels",
+    "checklist",
+    "tours",
+    "topics",
+    "beacons",
+    "empty_states"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Guide manifest format version."
+    },
+    "app_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable application identifier."
+    },
+    "app_name": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Human-readable application name."
+    },
+    "default_locale": {
+      "type": "string",
+      "minLength": 1,
+      "default": "en",
+      "description": "Fallback locale tag when a requested locale is missing."
+    },
+    "welcome": {
+      "$ref": "#/$defs/welcomeSpec"
+    },
+    "roles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/roleSpec" },
+      "description": "Role focus options offered on first run and in the Guide Hub."
+    },
+    "global_shortcuts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/shortcutSpec" },
+      "description": "Application-wide keyboard shortcuts shown in the help drawer and hub."
+    },
+    "panels": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/panelHelpSpec" },
+      "description": "Contextual help definitions keyed by dock panel ID."
+    },
+    "checklist": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/checklistItemSpec" },
+      "description": "Starter task checklist items completed by real app events."
+    },
+    "tours": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tourSpec" },
+      "description": "Interactive spotlight tours with learn-by-doing, checking, and optional practice mode."
+    },
+    "topics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/topicSpec" },
+      "description": "Short problem-phrased answers linked to tours, anchors, and actions."
+    },
+    "beacons": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/beaconSpec" },
+      "description": "Dismissable pulsing markers shown when a condition holds."
+    },
+    "empty_states": {
+      "$ref": "#/$defs/emptyStates"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "description": "Map of BCP-47 locale tag to localized non-empty string.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "shortcutSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["keys", "description"],
+      "properties": {
+        "keys": { "type": "string", "minLength": 1 },
+        "description": { "$ref": "#/$defs/localizedText" }
+      }
+    },
+    "welcomeSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "body"],
+      "properties": {
+        "title": { "$ref": "#/$defs/localizedText" },
+        "body": { "$ref": "#/$defs/localizedText" },
+        "default_role_id": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "roleSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "description", "layout_id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "layout_id": { "type": "string", "minLength": 1 },
+        "primary_panels": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "welcome_tour_id": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "panelTaskSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "$ref": "#/$defs/localizedText" },
+        "action_id": { "type": ["string", "null"], "minLength": 1 },
+        "tour_id": { "type": ["string", "null"], "minLength": 1 },
+        "anchor_id": { "type": ["string", "null"], "minLength": 1 },
+        "terms": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        }
+      }
+    },
+    "emptyStateKind": {
+      "type": "string",
+      "enum": [
+        "not_configured",
+        "no_data_yet",
+        "filtered_empty",
+        "permission_limited"
+      ]
+    },
+    "emptyStateSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description"],
+      "properties": {
+        "title": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "primary_label": { "$ref": "#/$defs/localizedText" },
+        "primary_action_id": { "type": ["string", "null"], "minLength": 1 },
+        "secondary_label": { "$ref": "#/$defs/localizedText" },
+        "secondary_action_id": { "type": ["string", "null"], "minLength": 1 },
+        "guide_topic_id": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "emptyStates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "not_configured",
+        "no_data_yet",
+        "filtered_empty",
+        "permission_limited"
+      ],
+      "properties": {
+        "not_configured": { "$ref": "#/$defs/emptyStateSpec" },
+        "no_data_yet": { "$ref": "#/$defs/emptyStateSpec" },
+        "filtered_empty": { "$ref": "#/$defs/emptyStateSpec" },
+        "permission_limited": { "$ref": "#/$defs/emptyStateSpec" }
+      }
+    },
+    "panelHelpSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "purpose"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "purpose": { "$ref": "#/$defs/localizedText" },
+        "common_tasks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/panelTaskSpec" },
+          "default": []
+        },
+        "shortcuts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/shortcutSpec" },
+          "default": []
+        },
+        "tour_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "empty_states": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/emptyStateKind" },
+          "additionalProperties": { "$ref": "#/$defs/emptyStateSpec" },
+          "default": {}
+        }
+      }
+    },
+    "checklistKind": {
+      "type": "string",
+      "enum": ["try", "learn", "check"]
+    },
+    "checklistItemSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title", "summary"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "role_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "kind": { "$ref": "#/$defs/checklistKind" },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "summary": { "$ref": "#/$defs/localizedText" },
+        "action_id": { "type": ["string", "null"], "minLength": 1 },
+        "tour_id": { "type": ["string", "null"], "minLength": 1 },
+        "panel_id": { "type": ["string", "null"], "minLength": 1 },
+        "complete_on_action": { "type": ["string", "null"], "minLength": 1 },
+        "complete_on_event": { "type": ["string", "null"], "minLength": 1 },
+        "complete_on_panel": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "stepKind": {
+      "type": "string",
+      "enum": ["info", "action", "check"]
+    },
+    "tourStepSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title", "body"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "$ref": "#/$defs/stepKind" },
+        "anchor_id": { "type": ["string", "null"], "minLength": 1 },
+        "panel_id": { "type": ["string", "null"], "minLength": 1 },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "body": { "$ref": "#/$defs/localizedText" },
+        "terms": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "action_prompt": { "$ref": "#/$defs/localizedText" },
+        "check_prompt": { "$ref": "#/$defs/localizedText" },
+        "advance_on_action": { "type": ["string", "null"], "minLength": 1 },
+        "advance_on_event": { "type": ["string", "null"], "minLength": 1 },
+        "skip_if_unmounted": { "type": "boolean", "default": true },
+        "expected_event": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "tourSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "description", "steps"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "role_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "practice_allowed": {
+          "type": "boolean",
+          "default": false,
+          "description": "Runs the tour in practice mode however it is started: real jobs are blocked and changes are restored on exit."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/tourStepSpec" }
+        }
+      }
+    },
+    "topicSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "question", "answer"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "question": { "$ref": "#/$defs/localizedText" },
+        "answer": { "$ref": "#/$defs/localizedText" },
+        "terms": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "tour_id": { "type": ["string", "null"], "minLength": 1 },
+        "anchor_id": { "type": ["string", "null"], "minLength": 1 },
+        "action_id": { "type": ["string", "null"], "minLength": 1 },
+        "panel_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "role_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        }
+      }
+    },
+    "beaconSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "anchor_id", "title", "body"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "anchor_id": { "type": "string", "minLength": 1 },
+        "panel_id": { "type": ["string", "null"], "minLength": 1 },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "body": { "$ref": "#/$defs/localizedText" },
+        "action_label": { "$ref": "#/$defs/localizedText" },
+        "action_id": { "type": ["string", "null"], "minLength": 1 },
+        "tour_id": { "type": ["string", "null"], "minLength": 1 },
+        "show_when_event_missing": { "type": ["string", "null"], "minLength": 1 },
+        "show_on_first_run": { "type": "boolean", "default": false },
+        "role_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        }
+      }
+    }
+  }
+}
