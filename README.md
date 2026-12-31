@@ -15,7 +15,7 @@ This is a React port of the Guide Kit in [jethac/forge](https://github.com/jetha
 ## Install
 
 ```sh
-npm install @jethac/onboarding
+npm install github:jethac/onboarding
 ```
 
 React 18 or later. No other runtime dependencies.
